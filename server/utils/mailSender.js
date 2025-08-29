@@ -1,28 +1,30 @@
-const nodemailer = require("nodemailer")
+const nodemailer = require("nodemailer");
 
 const mailSender = async (email, title, body) => {
   try {
     let transporter = nodemailer.createTransport({
-      host: process.env.MAIL_HOST,
+      host: process.env.MAIL_HOST, // e.g., smtp.gmail.com
+      port: 587,                   // for STARTTLS
+      secure: false,               // use TLS, not SSL
       auth: {
-        user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS,
+        user: process.env.MAIL_USER, // your Gmail address
+        pass: process.env.MAIL_PASS, // your 16-char App Password
       },
-      secure: false,
-    })
+    });
 
     let info = await transporter.sendMail({
-      from: `"Studynotion | CodeHelp" <${process.env.MAIL_USER}>`, // sender address
-      to: `${email}`, // list of receivers
-      subject: `${title}`, // Subject line
-      html: `${body}`, // html body
-    })
-    console.log(info.response)
-    return info
-  } catch (error) {
-    console.log(error.message)
-    return error.message
-  }
-}
+      from: `"Studynotion | CodeHelp" <${process.env.MAIL_USER}>`,
+      to: email,
+      subject: title,
+      html: body,
+    });
 
-module.exports = mailSender
+    console.log("Email sent:", info.response);
+    return info;
+  } catch (error) {
+    console.error("Mail sending error:", error);
+    throw new Error(error.message || "Failed to send email");
+  }
+};
+
+module.exports = mailSender;
